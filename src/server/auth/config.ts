@@ -61,25 +61,25 @@ export const authConfig = {
   }),
   callbacks: {
     async signIn({ user }) {
-      if (!user.email) {
-        return false;
-      }
+      // if (!user.email) {
+      //   return false;
+      // }
 
-      const existingUser = await db
-        .select({
-          email: users.email,
-          role: users.role,
-        })
-        .from(users)
-        .where(and(
-          eq(users.email, user.email),
-          eq(users.role, 'superadmin')
-        ))
-        .limit(1);
+      // const existingUser = await db
+      //   .select({
+      //     email: users.email,
+      //     role: users.role,
+      //   })
+      //   .from(users)
+      //   .where(and(
+      //     eq(users.email, user.email),
+      //     eq(users.role, 'superadmin')
+      //   ))
+      //   .limit(1);
 
-      if (existingUser.length === 0) {
-        return false;
-      }
+      // if (existingUser.length === 0) {
+      //   return false;
+      // }
 
       return true;
     },

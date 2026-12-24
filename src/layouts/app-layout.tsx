@@ -13,12 +13,10 @@ export interface BreadcrumbItem {
 
 interface AppLayoutProps {
   children: React.ReactNode;
-  breadcrumbs?: BreadcrumbItem[];
 }
 
 export default function AppLayout({
   children,
-  breadcrumbs,
 }: AppLayoutProps) {
   return (
     <NavigationLoaderProvider>
@@ -26,7 +24,7 @@ export default function AppLayout({
         <AppSidebar />
 
         <SidebarInset className="font-[poppins]">
-            <AppHeader breadcrumbs={breadcrumbs} />
+            <AppHeader />
             <main className="p-6">
               {children}
             </main>

@@ -146,22 +146,28 @@ export default function GlassesImage({
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message ??
-            "Gagal menghapus gambar.",
+          result.message ?? "Gagal menghapus gambar.",
         );
       }
 
       setData((current) => ({
         ...current,
+
         images: current.images
-          .filter(
-            (_, imageIndex) =>
-              imageIndex !== index,
-          )
-          .map((image, index) => ({
-            ...image,
-            sortOrder: index + 1,
+          .filter((item) => item.id !== image.id)
+          .map((item, imageIndex) => ({
+            ...item,
+            sortOrder: imageIndex + 1,
           })),
+
+        variants: current.variants.map((variant) =>
+          variant.productImageId === image.id
+            ? {
+                ...variant,
+                productImageId: null,
+              }
+            : variant,
+        ),
       }));
     } catch (error) {
       console.error(

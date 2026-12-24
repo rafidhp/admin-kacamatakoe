@@ -1,12 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { Category } from "@/app/dashboard/categories/page";
-import BasicInformation from "./form/basic-info";
 import type { FormType } from "./types";
 import MultiStepForm from "../multi-step-form";
+import BasicInformation from "./form/basic-info";
 import GlassesImage from "./form/glasses-image";
+import GlassesVariant from "./form/glasses-variant";
+import Preview from "./form/preview";
 
 interface GlassesFormProps {
   categories: Category[];
@@ -24,9 +26,14 @@ const steps = [
     number: 2,
   },
   {
-    id: "galllery",
-    title: "Gallery",
+    id: "glasses-attribute",
+    title: "Varian Kacamata",
     number: 3,
+  },
+  {
+    id: "preview",
+    title: "Preview",
+    number: 4,
   },
 ];
 
@@ -39,6 +46,8 @@ export default function GlassesForm({
   const [isLoading, setIsLoading] = useState(false);
   const isLastStep = currentStep === steps.length;
   const [isGlassesImageLoading, setIsGlassesImageLoading] = useState(false);
+  const isFirstRender = useRef(true);
+  const [isDraftLoading, setIsDraftLoading] = useState(true);
 
   const [data, setData] = useState<FormType>({
     id: '',
@@ -51,8 +60,79 @@ export default function GlassesForm({
 
     advantages: [],
 
-    images: []
+    images: [],
+
+    attributes: [
+      {
+        id: crypto.randomUUID(),
+        name: "",
+        values: [
+          {
+            id: crypto.randomUUID(),
+            value: "",
+          },
+        ],
+      },
+    ],
+    variants: [],
   });
+
+  const loadDraft = useCallback(async () => {
+    try {
+      const response = await fetch("/api/product-drafts");
+
+      if (!response.ok) {
+        throw new Error("Failed to load draft");
+      }
+
+      const draft = await response.json();
+
+      if (draft?.data) {
+        setData(draft.data);
+      }
+    } catch (error) {
+      console.error("Failed to load draft:", error);
+    } finally {
+      setIsDraftLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDraft();
+  }, [loadDraft]);
+
+  const saveDraft = async (draftData: FormType) => {
+    try {
+      await fetch("/api/product-drafts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          data: draftData,
+        }),
+      });
+    } catch (error) {
+      console.error("Failed to save draft:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (isDraftLoading) {
+      return
+    }
+
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      void saveDraft(data);
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [data, isDraftLoading]);
 
   const handleClose = () => {
     router.back();
@@ -109,7 +189,15 @@ export default function GlassesForm({
         );
 
       case 3:
-        return <div>Gallery</div>;
+        return (
+          <GlassesVariant
+            data={data}
+            setData={setData}
+          />
+        );
+
+      case 4:
+        return <Preview />;
 
       default: return null;
     }

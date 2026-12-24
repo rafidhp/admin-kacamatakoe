@@ -265,6 +265,11 @@ export const productVariants = createTable(
     lensesId: d
       .text({ length: 255 })
       .references(() => lenses.id),
+    productImageId: d
+      .text({ length: 255 })
+      .references(() => productImages.id, {
+        onDelete: 'set null',
+      }),
     price: d.numeric({ mode: 'number' }).notNull(),
     stock: d.integer().notNull().default(0),
   }),
@@ -278,6 +283,10 @@ export const productVariantsRelations = relations(productVariants, ({ one, many 
   lens: one(lenses, {
     fields: [productVariants.lensesId],
     references: [lenses.id],
+  }),
+  productImage: one(productImages, {
+    fields: [productVariants.productImageId],
+    references: [productImages.id],
   }),
   variantAttributes: many(variantAttributes),
 }));
@@ -364,11 +373,39 @@ export const variantAttributes = createTable(
 
 export const variantAttributesRelations = relations(variantAttributes, ({ one }) => ({
   productVariant: one(productVariants, {
-      fields: [variantAttributes.productVariantId],
-      references: [productVariants.id],
-    }),
-    attributeValue: one(attributeValues, {
-      fields: [variantAttributes.attributeValueId],
-      references: [attributeValues.id],
-    }),
+    fields: [variantAttributes.productVariantId],
+    references: [productVariants.id],
+  }),
+  attributeValue: one(attributeValues, {
+    fields: [variantAttributes.attributeValueId],
+    references: [attributeValues.id],
+  }),
 }));
+
+export const productDrafts = createTable(
+  'productDrafts',
+  (d) => ({
+    id: d
+      .text({ length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: d
+      .text({ length: 255 })
+      .notNull()
+      .references(() => users.id, {
+        onDelete: 'cascade',
+      }),
+    data: d
+      .text({ mode: 'text' })
+      .notNull(),
+    createdAt: d
+      .integer({ mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: d
+      .integer({ mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  }),
+);

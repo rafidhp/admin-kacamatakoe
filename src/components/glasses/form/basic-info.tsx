@@ -103,6 +103,7 @@ export default function BasicInformation({
           </Label>
           <Button
             type="button"
+            size="sm"
             onClick={() => {
               setData((prev) => ({
                 ...prev,
@@ -143,8 +144,7 @@ export default function BasicInformation({
                     setData((prev) => ({
                       ...prev,
                       advantages: prev.advantages.map(
-                        (item, itemIndex) =>
-                          itemIndex === index ? value : item,
+                        (item, itemIndex) => itemIndex === index ? value : item,
                       ),
                     }));
                   }}
